@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Youth Health: Tech Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@700;900&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Layout: a "browser window" news site for teens — purple + lime like the article, illustrated cards, one activity per tab */
+:root{
+  --bg:#f4f2fb; --panel:#ffffff; --ink:#221b3a; --muted:#625b7a; --line:#e0dcef;
+  --purple:#5b3cc4; --purple-soft:#ebe5fd; --lime:#7cc522; --lime-soft:#e9f7d6; --sky:#d9ecff; --skin:#f3c39c; --skin2:#a8693f;
+  --pink:#ef5b8b; --orange:#f39b2a; --orange-soft:#fff0dc;
+  --ok:#1e8a4c; --ok-soft:#dcf3e5; --no:#c2410c; --no-soft:#fde7da;
+  --display:"Rubik", "Arial Black", system-ui, sans-serif;
+  --body:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#14111f; --panel:#1f1a30; --ink:#efeafb; --muted:#aaa2c4; --line:#352d4d;
+  --purple:#a48bff; --purple-soft:#2c2350; --lime:#a4e05a; --lime-soft:#22331a; --sky:#22314a;
+  --orange-soft:#3a2a14; --ok:#4fd18a; --ok-soft:#173225; --no:#ff8f5a; --no-soft:#3a2418; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55}
+.inner{max-width:1020px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+/* hero */
+.hero{padding-top:calc(env(safe-area-inset-top,0px) + 18px)}
+.browser{background:var(--panel);border:2px solid var(--line);border-radius:18px;overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;background:var(--purple);padding:8px 12px}
+.bar i{width:11px;height:11px;border-radius:50%;background:#ffffff88;display:block}
+.url{flex:1;min-width:0;background:#ffffff22;color:#fff;border-radius:8px;padding:3px 10px;font-size:.85rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mast{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:18px 20px}
+h1{font-family:var(--display);font-weight:900;font-size:clamp(2.3rem,7vw,3.8rem);line-height:.95;margin:0;letter-spacing:-.01em}
+h1 .y{color:var(--purple)} h1 .h{color:var(--lime)}
+.mast p{margin:0;font-weight:800;color:var(--purple);font-size:1.15rem;max-width:30ch}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);margin-top:16px}
+nav .inner{display:flex;gap:8px;overflow-x:auto;padding-block:12px}
+.tab{flex:none;font:800 .95rem var(--body);padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--purple);color:#fff;border-color:var(--purple)}
+.tab.gram{border-color:var(--lime)}
+button{font-family:var(--body)}
+button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+main .inner{padding-block:24px 56px}
+h2{font-family:var(--display);font-weight:900;font-size:1.8rem;line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h3{font-family:var(--display);font-weight:700;font-size:1.3rem;margin:0 0 6px}
+.hint{color:var(--muted);margin:0 0 18px;max-width:65ch}
+.es{font-style:italic}
+.stack{display:grid;gap:12px}
+.btn{font:800 1rem var(--body);padding:10px 18px;border-radius:12px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn.go{background:var(--lime);border-color:var(--lime);color:#1b2a07}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.result{font-weight:800;min-height:1.5em}
+.result.good{color:var(--ok)}.result.bad{color:var(--no)}
+.pill{font:800 .95rem var(--body);padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
+.pill[aria-pressed="true"]{border-color:var(--purple);background:var(--purple);color:#fff}
+.pill.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.pill.wrong{background:var(--no-soft);border-color:var(--no);color:var(--no)}
+.q{display:grid;gap:8px;padding:14px 16px;border-radius:14px;background:var(--panel);border:2px solid var(--line)}
+.q p{margin:0;font-weight:700}
+.q.right{border-color:var(--ok)}.q.wrong{border-color:var(--no)}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--purple-soft);color:var(--purple);font-weight:800;font-size:.9rem;margin-right:6px}
+
+/* illustrated cards */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:820px){.cards{grid-template-columns:minmax(0,1fr)}}
+.ill{background:var(--panel);border:2px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.ill svg{display:block;width:100%;height:auto;background:var(--sky)}
+.ill .body{padding:14px 16px;display:grid;gap:8px}
+.letter{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--purple);color:#fff;font-family:var(--display);font-weight:900;font-size:1.5rem}
+.ill .head{display:flex;gap:10px;align-items:center}
+.ill .head b{font-family:var(--display);font-size:1.15rem}
+.sum{margin:0}
+.fact{display:inline-block;background:var(--lime-soft);color:var(--ink);font-weight:800;border-radius:8px;padding:2px 8px}
+.badge{display:inline-block;background:var(--orange-soft);border-radius:999px;padding:2px 10px;font-weight:800;font-size:.85rem}
+
+/* svg parts themed */
+.s-wall{fill:var(--sky)} .s-floor{fill:var(--purple-soft)} .s-skin{fill:var(--skin)} .s-hair{fill:#3b2a20}
+.s-shirt{fill:var(--purple)} .s-shirt2{fill:var(--lime)} .s-dark{fill:#2a2440} .s-white{fill:#ffffff} .s-pain{stroke:var(--pink);stroke-width:4;fill:none;stroke-linecap:round}
+.s-germ{fill:var(--lime)} .s-germ2{fill:var(--pink)} .s-germ3{fill:var(--orange)} .s-post{fill:#6b6f86} .s-light{fill:#ffe27a}
+.s-text{fill:var(--ink);font-family:var(--display);font-weight:900}
+@media (prefers-reduced-motion:no-preference){
+  .wob{animation:wob 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  .wob.d2{animation-delay:.6s}.wob.d3{animation-delay:1.2s}
+  @keyframes wob{50%{transform:translateY(-5px) rotate(8deg)}}
+  .zz{animation:zz 1.2s ease-in-out infinite}
+  @keyframes zz{50%{opacity:.25}}
+  .pill,.q{transition:background .15s,border-color .15s}
+}
+
+/* words */
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.word{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px}
+.word b{font-family:var(--display);font-size:1.3rem;color:var(--purple)}
+.word .ico{width:46px;height:46px;flex:none}
+.word .top{display:flex;gap:10px;align-items:center}
+
+/* grammar */
+.gram-hero{background:var(--lime-soft);border:2px solid var(--lime);border-radius:20px;padding:20px;display:grid;gap:14px;margin-bottom:20px}
+.timeline{overflow-x:auto}
+.timeline svg{display:block;min-width:520px;width:100%;height:auto}
+.formula{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
+@media (max-width:760px){.formula{grid-template-columns:minmax(0,1fr)}}
+.fbox{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:14px 16px}
+.fbox .eq{font-weight:800;font-size:1.05rem;margin:6px 0}
+.fbox ul{margin:6px 0 0;padding-left:18px}
+.k-have{color:var(--purple);font-weight:800}.k-ever{color:var(--ok);font-weight:900}.k-never{color:var(--pink);font-weight:900}.k-pp{color:var(--orange);font-weight:900}
+.pp-table{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:20px}
+.pp{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer;text-align:left;color:var(--ink);font:700 1rem var(--body)}
+.pp span{display:block;font-family:var(--display);font-size:1.15rem;color:var(--orange)}
+.pp.hide span{color:transparent;background:var(--line);border-radius:6px}
+.gap{display:inline-block;min-width:4.5em;border-bottom:3px solid var(--muted);text-align:center;font-weight:900;color:var(--purple)}
+.scr{display:flex;gap:8px;flex-wrap:wrap;min-height:48px;padding:8px;border:2px dashed var(--line);border-radius:12px}
+.chip{font:800 1rem var(--body);padding:7px 12px;border-radius:10px;border:2px solid var(--purple);background:var(--purple-soft);color:var(--ink);cursor:pointer}
+.me{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--panel);border:2px solid var(--line)}
+.me p{margin:0;font-weight:700}
+.out{background:var(--purple-soft);border-radius:16px;padding:14px 18px;margin-top:14px}
+.out p{margin:4px 0;font-weight:700}
+.bins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+.bin{border-radius:16px;padding:12px;min-height:90px;border:2px solid}
+.bin.good{border-color:var(--ok);background:var(--ok-soft)}.bin.bad{border-color:var(--no);background:var(--no-soft)}
+.bin h3{font-size:1.05rem}
+.bin ul{margin:0;padding-left:18px}
+footer{color:var(--muted);font-size:.9rem;margin-top:30px}
+</style>
+</head>
+<body>
+
+<header class="hero"><div class="inner">
+  <div class="browser">
+    <div class="bar"><i></i><i></i><i></i><div class="url">www.techhealthtoday.example / youth-health</div></div>
+    <div class="mast">
+      <h1><span class="y">YOUTH</span> <span class="h">HEALTH</span></h1>
+      <p>Is new technology bad for your health? Let's look at three examples.</p>
+    </div>
+  </div>
+</div></header>
+
+<nav aria-label="Activities"><div class="inner" role="tablist">
+  <button class="tab" role="tab" aria-selected="true" data-p="look">1 · Look &amp; guess</button>
+  <button class="tab" role="tab" aria-selected="false" data-p="read">2 · The article</button>
+  <button class="tab" role="tab" aria-selected="false" data-p="which">3 · Which paragraph?</button>
+  <button class="tab" role="tab" aria-selected="false" data-p="words">4 · New words</button>
+  <button class="tab gram" role="tab" aria-selected="false" data-p="gram">5 · ever &amp; never</button>
+  <button class="tab gram" role="tab" aria-selected="false" data-p="prac">6 · Practice</button>
+  <button class="tab gram" role="tab" aria-selected="false" data-p="me">7 · About me</button>
+  <button class="tab" role="tab" aria-selected="false" data-p="think">8 · Critical thinkers</button>
+</div></nav>
+
+<main><div class="inner">
+
+<!-- 1 LOOK -->
+<section id="p-look" role="tabpanel">
+  <h2>Look at the pictures</h2>
+  <p class="hint">What health problem can you see in each picture? Choose, then talk with a partner. <span class="es">¿Qué problema de salud ves? Elige y coméntalo con un compañero.</span></p>
+  <div class="cards" id="lookCards"></div>
+  <div class="row" style="margin-top:16px"><button class="btn go" id="lookCheck">Check my ideas</button><span class="result" id="lookRes" aria-live="polite"></span></div>
+</section>
+
+<!-- 2 READ -->
+<section id="p-read" role="tabpanel" hidden>
+  <h2>The article in short</h2>
+  <p class="hint">Read the full article in your book (page 45). Here is a short version of each paragraph. Then choose the best heading. <span class="es">Lee el artículo en tu libro. Aquí está un resumen; elige el mejor título para cada párrafo.</span></p>
+  <div class="cards" id="readCards"></div>
+  <div class="row" style="margin-top:16px"><button class="btn go" id="headCheck">Check headings</button><span class="result" id="headRes" aria-live="polite"></span></div>
+</section>
+
+<!-- 3 WHICH -->
+<section id="p-which" role="tabpanel" hidden>
+  <h2>Which paragraph is about…?</h2>
+  <p class="hint">Activity 3 in your book. Choose A, B, or C. <span class="es">Elige el párrafo correcto.</span></p>
+  <div class="row" style="margin-bottom:14px"><span class="badge">A · Video games &amp; your neck</span><span class="badge">B · Dirty phones</span><span class="badge">C · Smartphone zombies</span></div>
+  <div class="stack" id="which"></div>
+  <div class="row" style="margin-top:14px"><button class="btn go" id="whichCheck">Check</button><button class="btn" id="whichReset">Try again</button><span class="result" id="whichRes" aria-live="polite"></span></div>
+</section>
+
+<!-- 4 WORDS -->
+<section id="p-words" role="tabpanel" hidden>
+  <h2>New words</h2>
+  <p class="hint">These are the underlined words in the article. Choose the right meaning. <span class="es">Palabras subrayadas: elige el significado correcto.</span></p>
+  <div class="vgrid" id="words"></div>
+  <div class="row" style="margin-top:14px"><button class="btn go" id="wordCheck">Check</button><button class="btn" id="wordReset">Try again</button><span class="result" id="wordRes" aria-live="polite"></span></div>
+</section>
+
+<!-- 5 GRAMMAR -->
+<section id="p-gram" role="tabpanel" hidden>
+  <div class="gram-hero">
+    <div>
+      <h2>Present perfect with <span class="k-ever">ever</span> and <span class="k-never">never</span></h2>
+      <p style="margin:0;max-width:65ch">We use the present perfect to talk about <b>experiences in our life</b>. We don't say <b>when</b> they happened. <span class="es">Hablamos de experiencias de la vida, sin decir cuándo pasaron.</span></p>
+    </div>
+    <div class="timeline">
+      <svg viewBox="0 0 640 130" role="img" aria-label="Timeline: your life from when you were born until now. Ever asks about any time in that period.">
+        <rect x="30" y="60" width="560" height="10" rx="5" fill="var(--line)"/>
+        <rect x="30" y="60" width="560" height="10" rx="5" fill="var(--lime)" opacity=".7"/>
+        <circle cx="30" cy="65" r="12" fill="var(--purple)"/>
+        <circle cx="590" cy="65" r="14" fill="var(--pink)"/>
+        <text x="30" y="105" text-anchor="middle" class="s-text" font-size="16">born</text>
+        <text x="590" y="105" text-anchor="middle" class="s-text" font-size="16">NOW</text>
+        <text x="310" y="40" text-anchor="middle" class="s-text" font-size="18">your whole life (any time — we don't say when)</text>
+        <g fill="var(--orange)"><path d="M180 50 l8 -14 l8 14z"/><path d="M300 50 l8 -14 l8 14z"/><path d="M430 50 l8 -14 l8 14z"/></g>
+        <text x="310" y="124" text-anchor="middle" fill="var(--muted)" font-family="Nunito, sans-serif" font-weight="700" font-size="14">Have you ever…?  =  at any time in your life until now</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="formula">
+    <div class="fbox">
+      <h3>Questions with <span class="k-ever">ever</span></h3>
+      <p class="eq"><span class="k-have">Have</span> you <span class="k-ever">ever</span> <span class="k-pp">dropped</span> your phone?</p>
+      <p class="eq"><span class="k-have">Has</span> she <span class="k-ever">ever</span> <span class="k-pp">had</span> a headache?</p>
+      <ul><li>Yes, I <span class="k-have">have</span>. / No, I <span class="k-have">haven't</span>.</li><li>Yes, she <span class="k-have">has</span>. / No, she <span class="k-have">hasn't</span>.</li></ul>
+    </div>
+    <div class="fbox">
+      <h3>Negatives with <span class="k-never">never</span></h3>
+      <p class="eq">I <span class="k-have">have</span> <span class="k-never">never</span> <span class="k-pp">walked</span> into a lamppost.</p>
+      <p class="eq">He <span class="k-have">has</span> <span class="k-never">never</span> <span class="k-pp">broken</span> his arm.</p>
+      <ul><li><b>never</b> = not at any time</li><li>Don't use <i>not</i> with never: <s>I haven't never</s></li></ul>
+    </div>
+    <div class="fbox">
+      <h3>The form</h3>
+      <p class="eq"><span class="k-have">have / has</span> + (<span class="k-ever">ever</span> / <span class="k-never">never</span>) + <span class="k-pp">past participle</span></p>
+      <ul><li>I / you / we / they → <span class="k-have">have</span> ('ve)</li><li>he / she / it → <span class="k-have">has</span> ('s)</li><li>Regular: play → <span class="k-pp">played</span></li><li>Irregular: see → <span class="k-pp">seen</span></li></ul>
+    </div>
+  </div>
+
+  <h3>Past participles <span style="font-family:var(--body);font-weight:700;font-size:1rem;color:var(--muted)">· tap a card to hide or show</span></h3>
+  <div class="row" style="margin-bottom:10px"><button class="btn" id="ppHide">Hide all (test yourself)</button><button class="btn" id="ppShow">Show all</button></div>
+  <div class="pp-table" id="pp"></div>
+</section>
+
+<!-- 6 PRACTICE -->
+<section id="p-prac" role="tabpanel" hidden>
+  <h2>Practice</h2>
+  <p class="hint">Three short games. <span class="es">Tres juegos cortos.</span></p>
+
+  <h3>A · ever or never?</h3>
+  <div class="stack" id="en"></div>
+  <div class="row" style="margin:12px 0 28px"><button class="btn go" id="enCheck">Check</button><button class="btn" id="enReset">Try again</button><span class="result" id="enRes" aria-live="polite"></span></div>
+
+  <h3>B · Choose the past participle</h3>
+  <div class="stack" id="ppq"></div>
+  <div class="row" style="margin:12px 0 28px"><button class="btn go" id="ppqCheck">Check</button><button class="btn" id="ppqReset">Try again</button><span class="result" id="ppqRes" aria-live="polite"></span></div>
+
+  <h3>C · Put the words in order</h3>
+  <p class="hint" style="margin-bottom:10px">Tap the words to build the sentence. <span class="es">Toca las palabras en orden.</span></p>
+  <div class="q">
+    <p id="scrNum"></p>
+    <div class="scr" id="scrBuild" aria-label="Your sentence"></div>
+    <div class="row" id="scrWords"></div>
+    <div class="row"><button class="btn go" id="scrCheck">Check</button><button class="btn" id="scrClear">Clear</button><button class="btn" id="scrNext">Next sentence</button></div>
+    <div class="result" id="scrRes" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- 7 ABOUT ME -->
+<section id="p-me" role="tabpanel" hidden>
+  <h2>Have you ever…?</h2>
+  <p class="hint">Answer for you. The page writes your sentences. Then ask a partner the same questions. <span class="es">Contesta sobre ti y luego pregúntale a un compañero.</span></p>
+  <div class="stack" id="me"></div>
+  <div class="out" id="meOut" aria-live="polite"><p>Your sentences will appear here.</p></div>
+</section>
+
+<!-- 8 THINK -->
+<section id="p-think" role="tabpanel" hidden>
+  <h2>Critical thinkers</h2>
+  <p class="hint">Is new technology only bad for our health? Sort the ideas. <span class="es">¿La tecnología solo es mala para la salud? Clasifica las ideas.</span></p>
+  <div class="stack" id="sort"></div>
+  <div class="bins">
+    <div class="bin good"><h3>Good for our health</h3><ul id="binGood"></ul></div>
+    <div class="bin bad"><h3>Bad for our health</h3><ul id="binBad"></ul></div>
+  </div>
+  <div class="out">
+    <p>Share your opinion:</p>
+    <p>I think technology is good / bad for our health because ______.</p>
+    <p>For example, in paragraph ___, ______.</p>
+    <p>I have never ______, but I have ______.</p>
+  </div>
+</section>
+
+<footer>Unit 4 · Reading, page 45. The full article is in the student's book; this page uses short summaries.</footer>
+</div></main>
+
+<!-- illustrations (reused) -->
+<template id="svgA">
+<svg viewBox="0 0 300 190" role="img" aria-label="A boy bending his neck while playing a video game for a long time">
+  <rect class="s-wall" width="300" height="190"/>
+  <rect class="s-floor" y="150" width="300" height="40"/>
+  <rect x="190" y="38" width="96" height="66" rx="8" class="s-dark"/>
+  <rect x="197" y="45" width="82" height="52" rx="4" fill="var(--lime)"/>
+  <circle cx="220" cy="72" r="8" class="s-white"/><rect x="238" y="62" width="28" height="8" rx="4" fill="var(--purple)"/><rect x="238" y="76" width="18" height="8" rx="4" fill="var(--pink)"/>
+  <rect x="232" y="104" width="12" height="20" class="s-dark"/><rect x="214" y="122" width="48" height="6" rx="3" class="s-dark"/>
+  <rect x="20" y="118" width="150" height="42" rx="14" fill="var(--orange)"/>
+  <rect x="14" y="98" width="30" height="62" rx="12" fill="var(--orange)"/>
+  <path d="M62 120 C 60 92, 82 82, 104 92 L 116 124 Z" class="s-shirt"/>
+  <circle cx="118" cy="92" r="20" class="s-skin"/>
+  <path d="M100 86 C 102 66, 132 64, 138 84 C 128 76, 112 78, 100 86Z" class="s-hair"/>
+  <circle cx="126" cy="98" r="2.6" class="s-dark"/>
+  <rect x="112" y="120" width="34" height="16" rx="8" class="s-dark"/><circle cx="121" cy="128" r="3" fill="var(--pink)"/><circle cx="137" cy="128" r="3" fill="var(--lime)"/>
+  <path d="M84 72 l6 -8 l4 8 l6 -8" class="s-pain zz"/>
+  <path d="M74 98 l-8 -4 l8 -4 l-8 -4" class="s-pain zz"/>
+  <rect x="20" y="14" width="70" height="30" rx="15" class="s-white"/><text x="55" y="35" text-anchor="middle" font-family="Rubik, sans-serif" font-weight="900" font-size="17" fill="#221b3a">2 hrs!</text>
+</svg>
+</template>
+<template id="svgB">
+<svg viewBox="0 0 300 190" role="img" aria-label="A phone covered in germs, touched more than two thousand times a day">
+  <rect class="s-wall" width="300" height="190"/>
+  <rect x="100" y="16" width="100" height="166" rx="16" class="s-dark"/>
+  <rect x="108" y="30" width="84" height="130" rx="6" fill="var(--purple-soft)"/>
+  <circle cx="150" cy="170" r="6" fill="#4a4466"/>
+  <g class="wob"><circle cx="130" cy="62" r="14" class="s-germ"/><circle cx="125" cy="59" r="3" class="s-white"/><circle cx="135" cy="59" r="3" class="s-white"/><circle cx="125" cy="59" r="1.4" class="s-dark"/><circle cx="135" cy="59" r="1.4" class="s-dark"/><path d="M124 68 q6 5 12 0" stroke="#221b3a" stroke-width="2" fill="none"/></g>
+  <g class="wob d2"><circle cx="170" cy="100" r="12" class="s-germ2"/><circle cx="166" cy="98" r="2.6" class="s-white"/><circle cx="175" cy="98" r="2.6" class="s-white"/><circle cx="166" cy="98" r="1.2" class="s-dark"/><circle cx="175" cy="98" r="1.2" class="s-dark"/></g>
+  <g class="wob d3"><circle cx="134" cy="128" r="10" class="s-germ3"/><circle cx="131" cy="126" r="2.2" class="s-white"/><circle cx="138" cy="126" r="2.2" class="s-white"/></g>
+  <g class="wob d2"><circle cx="70" cy="60" r="9" class="s-germ"/><circle cx="232" cy="140" r="11" class="s-germ3"/><circle cx="240" cy="50" r="8" class="s-germ2"/></g>
+  <path d="M18 150 C 40 120, 70 120, 96 128 L 104 112 L 112 126 L 100 150 Z" class="s-skin"/>
+  <rect x="206" y="14" width="86" height="44" rx="12" class="s-white"/>
+  <text x="249" y="36" text-anchor="middle" font-family="Rubik, sans-serif" font-weight="900" font-size="18" fill="#5b3cc4" class="count">2,617</text>
+  <text x="249" y="51" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="10" fill="#221b3a">touches a day</text>
+</svg>
+</template>
+<template id="svgC">
+<svg viewBox="0 0 300 190" role="img" aria-label="A girl looking at her phone while walking, about to hit a lamppost">
+  <rect class="s-wall" width="300" height="190"/>
+  <rect y="150" width="300" height="40" fill="#9aa0b5"/>
+  <rect y="150" width="300" height="6" fill="#c9ccd8"/>
+  <rect x="16" y="157" width="160" height="6" rx="3" class="s-light" opacity=".9"/>
+  <rect x="196" y="30" width="10" height="122" class="s-post"/>
+  <rect x="180" y="20" width="44" height="14" rx="6" class="s-post"/><ellipse cx="202" cy="36" rx="14" ry="5" class="s-light"/>
+  <text x="248" y="80" font-family="Rubik, sans-serif" font-weight="900" font-size="46" fill="var(--pink)" class="zz">!</text>
+  <rect x="98" y="104" width="14" height="46" rx="6" class="s-dark"/><rect x="118" y="104" width="14" height="46" rx="6" class="s-dark" transform="rotate(14 125 104)"/>
+  <path d="M94 110 C 92 76, 104 62, 126 64 C 140 66, 144 84, 140 110 Z" class="s-shirt2"/>
+  <circle cx="138" cy="52" r="18" class="s-skin"/>
+  <path d="M118 52 C 116 30, 150 24, 158 44 C 150 38, 132 38, 118 52Z" class="s-hair"/>
+  <path d="M118 50 C 110 70, 112 82, 120 88" stroke="#3b2a20" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <circle cx="146" cy="58" r="2.4" class="s-dark"/>
+  <path d="M130 84 L 152 78" stroke="var(--skin)" stroke-width="9" stroke-linecap="round"/>
+  <rect x="150" y="66" width="12" height="20" rx="3" class="s-dark" transform="rotate(-20 156 76)"/>
+  <rect x="152" y="69" width="8" height="12" rx="1" fill="var(--lime)" transform="rotate(-20 156 76)"/>
+</svg>
+</template>
+
+<script>
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+function svg(id){return document.getElementById(id).content.cloneNode(true);}
+function pills(c,opts,onPick){opts.forEach(o=>{const b=el("button","pill",o.label);b.type="button";b.dataset.v=o.v;b.setAttribute("aria-pressed","false");
+  b.onclick=()=>{c.querySelectorAll(".pill").forEach(x=>{x.setAttribute("aria-pressed","false");x.classList.remove("right","wrong");});b.setAttribute("aria-pressed","true");onPick&&onPick(b);};c.appendChild(b);});}
+function setRes(id,s,t){const r=$(id);r.className="result "+(s===t?"good":"bad");r.textContent=s===t?"Excellent! "+s+" / "+t:s+" / "+t+" · check the red ones and try again.";}
+function checkAll(box,resId){let s=0;const qs=box.querySelectorAll(".q");qs.forEach(q=>{const p=q.querySelector('.pill[aria-pressed="true"]');const ok=p&&p.dataset.v===q.dataset.ans;if(ok)s++;q.classList.remove("right","wrong");q.classList.add(ok?"right":"wrong");});setRes(resId,s,qs.length);}
+
+/* tabs */
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",String(x===t)));
+  document.querySelectorAll("[role=tabpanel]").forEach(p=>p.hidden=p.id!=="p-"+t.dataset.p);
+  if(t.dataset.p==="read")countUp();
+}));
+
+/* 1 LOOK */
+const LOOK=[
+ {svg:"svgA",opts:["a pain in your neck and back","a broken arm","a cold"],ans:0},
+ {svg:"svgB",opts:["a sore throat","germs and bacteria on your phone","a temperature"],ans:1},
+ {svg:"svgC",opts:["an earache","getting dizzy","walking into things and getting hurt"],ans:2}];
+LOOK.forEach((L,i)=>{const c=el("div","ill q");c.style.padding="0";c.appendChild(svg(L.svg));
+  const b=el("div","body","<p><span class='num'>"+(i+1)+"</span>What's the problem?</p>");const r=el("div","stack");r.style.gap="6px";b.appendChild(r);
+  pills(r,L.opts.map((t,j)=>({label:t,v:String(j)})));c.dataset.ans=String(L.ans);c.appendChild(b);$("lookCards").appendChild(c);});
+$("lookCheck").onclick=()=>checkAll($("lookCards"),"lookRes");
+
+/* 2 READ */
+const PARA=[
+ {L:"A",svg:"svgA",sum:"When you look down at a screen for a long time, you can get a sore neck, back pain, and headaches. A doctor made special smart glasses. If you sit badly, an app tells you to <b>sit up straight</b>. It can even switch off your game!",fact:"Smart glasses check how you sit."},
+ {L:"B",svg:"svgB",sum:"Researchers say we touch our phones about <b>2,617 times</b> a day. Our hands aren't always clean, so phones have lots of bacteria. Some germs can give you a cold or the flu. Wash your hands, don't share phones, and keep your phone clean!",fact:"Never take your phone to the bathroom!"},
+ {L:"C",svg:"svgC",sum:"A “smartphone zombie” walks and looks at a phone. It looks funny when someone walks into a <b>lamppost</b>, but people can get hurt badly. There are apps that <b>lock</b> your phone when you walk, and some cities have traffic lights on the <b>pavement</b>.",fact:"Lights on the ground help phone users."}];
+const HEADS=["Phones: a home for germs","Look up! Don't be a zombie","Games that hurt your neck"];
+const HEAD_ANS={A:"Games that hurt your neck",B:"Phones: a home for germs",C:"Look up! Don't be a zombie"};
+PARA.forEach(P=>{const c=el("div","ill q");c.style.padding="0";c.dataset.ans=HEAD_ANS[P.L];c.appendChild(svg(P.svg));
+  const b=el("div","body","<div class='head'><span class='letter'>"+P.L+"</span><b>Paragraph "+P.L+"</b></div><p class='sum'>"+P.sum+"</p><p class='sum'><span class='fact'>"+P.fact+"</span></p><p style='margin:4px 0 0'>Best heading:</p>");
+  const r=el("div","stack");r.style.gap="6px";b.appendChild(r);pills(r,HEADS.map(h=>({label:h,v:h})));c.appendChild(b);$("readCards").appendChild(c);});
+$("headCheck").onclick=()=>checkAll($("readCards"),"headRes");
+let counted=false;
+function countUp(){if(counted)return;counted=true;const n=document.querySelector("#readCards .count");if(!n)return;
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;let v=0;const t=setInterval(()=>{v=Math.min(2617,v+97);n.textContent=v.toLocaleString("en-US");if(v>=2617)clearInterval(t);},30);}
+
+/* 3 WHICH */
+const WHICH=[["the importance of hygiene?","B"],["a problem caused by a type of entertainment?","A"],["a problem that could, at first, seem funny?","C"],["a habit which can have a slow, long-term effect on your body?","A"],["a problem that already has at least two different technological solutions?","C"],["a health problem that can pass from one person to another?","B"],["an invention that makes you move if you're sitting incorrectly?","A"],["something that can save the lives of people who don't look up?","C"]];
+function buildWhich(){$("which").innerHTML="";$("whichRes").textContent="";WHICH.forEach((w,i)=>{const q=el("div","q","<p><span class='num'>"+(i+1)+"</span>"+w[0]+"</p>");q.dataset.ans=w[1];const r=el("div","row");q.appendChild(r);pills(r,["A","B","C"].map(x=>({label:"Paragraph "+x,v:x})));$("which").appendChild(q);});}
+$("whichCheck").onclick=()=>checkAll($("which"),"whichRes");$("whichReset").onclick=buildWhich;buildWhich();
+
+/* 4 WORDS */
+const ICO={
+ detect:'<svg class="ico" viewBox="0 0 48 48"><circle cx="20" cy="20" r="12" fill="none" stroke="var(--purple)" stroke-width="5"/><path d="M29 29 L42 42" stroke="var(--purple)" stroke-width="6" stroke-linecap="round"/></svg>',
+ sit:'<svg class="ico" viewBox="0 0 48 48"><circle cx="24" cy="9" r="6" fill="var(--skin)"/><rect x="20" y="16" width="8" height="18" rx="4" fill="var(--lime)"/><rect x="10" y="34" width="28" height="5" rx="2" fill="var(--orange)"/><path d="M38 8 v26" stroke="var(--ok)" stroke-width="3" stroke-dasharray="4 3"/></svg>',
+ home:'<svg class="ico" viewBox="0 0 48 48"><rect x="12" y="3" width="24" height="42" rx="5" fill="#2a2440"/><rect x="15" y="8" width="18" height="28" rx="2" fill="var(--purple-soft)"/><circle cx="24" cy="40" r="3" fill="var(--lime)"/></svg>',
+ lock:'<svg class="ico" viewBox="0 0 48 48"><path d="M15 22 v-6 a9 9 0 0 1 18 0 v6" fill="none" stroke="var(--purple)" stroke-width="5"/><rect x="10" y="21" width="28" height="22" rx="5" fill="var(--orange)"/><circle cx="24" cy="31" r="3" fill="#2a2440"/></svg>',
+ lamp:'<svg class="ico" viewBox="0 0 48 48"><rect x="22" y="10" width="5" height="36" fill="#6b6f86"/><rect x="14" y="5" width="22" height="7" rx="3" fill="#6b6f86"/><ellipse cx="25" cy="13" rx="7" ry="3" fill="#ffe27a"/></svg>',
+ pave:'<svg class="ico" viewBox="0 0 48 48"><rect x="2" y="28" width="44" height="16" fill="#9aa0b5"/><path d="M14 28 v16 M28 28 v16 M40 28 v16" stroke="#c9ccd8" stroke-width="2"/><circle cx="24" cy="14" r="6" fill="var(--skin)"/></svg>',
+ miss:'<svg class="ico" viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="none" stroke="var(--line)" stroke-width="4"/><circle cx="24" cy="24" r="8" fill="var(--pink)"/><path d="M34 6 l8 -2 l-2 8" stroke="var(--purple)" stroke-width="3" fill="none"/></svg>'};
+const WORDS=[
+ ["detect","detect","to notice or find something",["to notice or find something","to break something","to forget something"]],
+ ["sit up straight","sit","to sit with your back not bent",["to sit on the floor","to sit with your back not bent","to stand up quickly"]],
+ ["'home' button","home","the button that takes you to the main screen",["the door of your house","the button that takes you to the main screen","a button to call home"]],
+ ["lock (your phone)","lock","to close it so nobody can use it",["to clean it","to charge it","to close it so nobody can use it"]],
+ ["lamppost","lamp","a tall post with a light in the street",["a tall post with a light in the street","a letter box","a traffic sign"]],
+ ["pavement","pave","the path at the side of the street for people",["the middle of the road","the path at the side of the street for people","a bus stop"]],
+ ["miss (them)","miss","not hit them",["not hit them","feel sad without them","be late for them"]]];
+function buildWords(){$("words").innerHTML="";$("wordRes").textContent="";WORDS.forEach(w=>{const q=el("div","word q","<div class='top'>"+ICO[w[1]]+"<b>"+w[0]+"</b></div>");q.dataset.ans=w[2];const r=el("div","stack");r.style.gap="6px";q.appendChild(r);pills(r,shuffle(w[3]).map(t=>({label:t,v:t})));$("words").appendChild(q);});}
+$("wordCheck").onclick=()=>checkAll($("words"),"wordRes");$("wordReset").onclick=buildWords;buildWords();
+
+/* 5 PARTICIPLES */
+const PP=[["play","played"],["touch","touched"],["walk","walked"],["drop","dropped"],["use","used"],["wash","washed"],["have","had"],["see","seen"],["break","broken"],["eat","eaten"],["fall","fallen"],["go","been / gone"],["take","taken"],["lose","lost"],["hurt","hurt"],["forget","forgotten"]];
+PP.forEach(p=>{const b=el("button","pp",p[0]+"<span>"+p[1]+"</span>");b.type="button";b.onclick=()=>b.classList.toggle("hide");$("pp").appendChild(b);});
+$("ppHide").onclick=()=>$("pp").querySelectorAll(".pp").forEach(b=>b.classList.add("hide"));
+$("ppShow").onclick=()=>$("pp").querySelectorAll(".pp").forEach(b=>b.classList.remove("hide"));
+
+/* 6 PRACTICE */
+const EN=[
+ ["Have you","walked into a lamppost?","ever"],
+ ["I have","broken my arm. I'm lucky!","never"],
+ ["Has she","had the flu?","ever"],
+ ["My grandma has","played a video game.","never"],
+ ["Have they","dropped their phone in water?","ever"],
+ ["We have","taken a phone to the bathroom. Yuck!","never"]];
+function buildEN(){$("en").innerHTML="";$("enRes").textContent="";EN.forEach((e,i)=>{const q=el("div","q","<p><span class='num'>"+(i+1)+"</span>"+e[0]+" <span class='gap'>?</span> "+e[1]+"</p>");q.dataset.ans=e[2];const r=el("div","row");q.appendChild(r);pills(r,[{label:"ever",v:"ever"},{label:"never",v:"never"}],b=>q.querySelector(".gap").textContent=b.textContent);$("en").appendChild(q);});}
+$("enCheck").onclick=()=>checkAll($("en"),"enRes");$("enReset").onclick=buildEN;buildEN();
+const PPQ=[["Have you ever","(see) a smartphone zombie?","seen",["saw","seen","seed"]],["I have never","(break) my phone.","broken",["broke","breaked","broken"]],["Has he ever","(eat) lunch in front of a screen?","eaten",["eaten","ate","eated"]],["She has never","(fall) down the stairs.","fallen",["fell","fallen","falled"]],["Have you ever","(touch) your phone 100 times in one hour?","touched",["touch","touched","toucht"]],["They have never","(have) a sore neck.","had",["haved","has","had"]]];
+function buildPPQ(){$("ppq").innerHTML="";$("ppqRes").textContent="";PPQ.forEach((e,i)=>{const q=el("div","q","<p><span class='num'>"+(i+1)+"</span>"+e[0]+" <span class='gap'>?</span> "+e[1]+"</p>");q.dataset.ans=e[2];const r=el("div","row");q.appendChild(r);pills(r,shuffle(e[3]).map(t=>({label:t,v:t})),b=>q.querySelector(".gap").textContent=b.textContent);$("ppq").appendChild(q);});}
+$("ppqCheck").onclick=()=>checkAll($("ppq"),"ppqRes");$("ppqReset").onclick=buildPPQ;buildPPQ();
+
+const SCR=[["Have","you","ever","dropped","your","phone","?"],["I","have","never","walked","into","a","lamppost","."],["Has","she","ever","had","a","sore","neck","?"],["He","has","never","washed","his","phone","."],["Have","they","ever","played","video","games","for","five","hours","?"]];
+let si=0,built=[];
+function scrLoad(){built=[];$("scrRes").textContent="";$("scrNum").textContent="Sentence "+(si+1)+" of "+SCR.length;scrDraw();}
+function scrDraw(){const w=$("scrWords"),b=$("scrBuild");w.innerHTML="";b.innerHTML="";
+  const pool=SCR[si].map((t,i)=>({t,i}));if(!scrDraw.order||scrDraw.si!==si){scrDraw.order=shuffle(pool);scrDraw.si=si;}
+  scrDraw.order.forEach(o=>{if(built.includes(o.i))return;const c=el("button","chip",o.t);c.type="button";c.onclick=()=>{built.push(o.i);scrDraw();};w.appendChild(c);});
+  built.forEach((i,k)=>{const c=el("button","chip",SCR[si][i]);c.type="button";c.onclick=()=>{built.splice(k,1);scrDraw();};b.appendChild(c);});}
+$("scrClear").onclick=()=>{built=[];$("scrRes").textContent="";scrDraw();};
+$("scrNext").onclick=()=>{si=(si+1)%SCR.length;scrDraw.order=null;scrLoad();};
+$("scrCheck").onclick=()=>{const s=built.map(i=>SCR[si][i]).join(" ");const ok=s===SCR[si].join(" ");$("scrRes").className="result "+(ok?"good":"bad");$("scrRes").textContent=ok?"Perfect! "+s.replace(" ?","?").replace(" .","."):(built.length<SCR[si].length?"Use all the words.":"Not yet. Tap a word in your sentence to move it back.");};
+scrLoad();
+
+/* 7 ABOUT ME */
+const ME=[["walk into something while looking at your phone","walked into something while looking at my phone"],["drop your phone","dropped my phone"],["play a video game for more than two hours","played a video game for more than two hours"],["break your arm","broken my arm"],["have the flu","had the flu"],["wash your phone","washed my phone"],["see a smartphone zombie","seen a smartphone zombie"]];
+const meAns={};
+ME.forEach((m,i)=>{const row=el("div","me","<p>Have you ever "+m[0]+"?</p>");const r=el("div","row");row.appendChild(r);
+  pills(r,[{label:"Yes, I have.",v:"y"},{label:"No, I haven't.",v:"n"}],b=>{meAns[i]=b.dataset.v;meWrite();});$("me").appendChild(row);});
+function meWrite(){const out=$("meOut");const keys=Object.keys(meAns);if(!keys.length)return;out.innerHTML="<p style='font-family:var(--display)'>About me</p>";
+  ME.forEach((m,i)=>{if(!meAns[i])return;out.appendChild(el("p","",meAns[i]==="y"?"I <span class='k-have'>have</span> <span class='k-pp'>"+m[1]+"</span>.":"I <span class='k-have'>have</span> <span class='k-never'>never</span> <span class='k-pp'>"+m[1]+"</span>."));});}
+
+/* 8 THINK */
+const IDEAS=[["Apps that lock your phone when you walk","good"],["Playing video games for hours without a break","bad"],["Smart glasses that help you sit up straight","good"],["Never cleaning your phone","bad"],["Apps that count your steps and exercise","good"],["Walking and texting at the same time","bad"],["Video calls with a doctor","good"],["Using your phone late at night in bed","bad"]];
+IDEAS.forEach(d=>{const q=el("div","q","<p>"+d[0]+"</p>");const r=el("div","row");q.appendChild(r);
+  pills(r,[{label:"Good for health",v:"good"},{label:"Bad for health",v:"bad"}],b=>{const ok=b.dataset.v===d[1];b.classList.add(ok?"right":"wrong");
+    if(ok){q.remove();$(d[1]==="good"?"binGood":"binBad").appendChild(el("li","",d[0]));}});$("sort").appendChild(q);});
+</script>
+</body>
+</html>
